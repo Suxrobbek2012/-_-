@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shop - Login & Cart</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f2f5;
+      color: #333;
+    }
+
+    /* NAVBAR */
+    nav {
+      background: #1a1a2e;
+      color: white;
+      padding: 14px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    }
+    nav .logo { font-size: 1.4rem; font-weight: 700; color: #e94560; }
+    nav .nav-right { display: flex; align-items: center; gap: 15px; }
+    nav button {
+      background: #e94560;
+      color: white;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: background 0.2s;
+    }
+    nav button:hover { background: #c73652; }
+    nav button.outline {
+      background: transparent;
+      border: 1px solid #e94560;
+    }
+    nav button.outline:hover { background: #e94560; }
+    #cart-btn {
+      position: relative;
+      background: #16213e;
+      border: 1px solid #e94560;
+    }
+    #cart-count {
+      background: #e94560;
+      color: white;
+      border-radius: 50%;
+      padding: 1px 6px;
+      font-size: 0.75rem;
+      margin-left: 5px;
+    }
+    #user-name { color: #aaa; font-size: 0.9rem; }
+
+    /* MODAL */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 200;
+      justify-content: center;
+      align-items: center;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal {
+      background: white;
+      border-radius: 12px;
+      padding: 35px;
+      width: 100%;
+      max-width: 420px;
+      position: relative;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    .modal h2 { margin-bottom: 20px; color: #1a1a2e; font-size: 1.5rem; }
+    .modal input {
+      width: 100%;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .modal input:focus { border-color: #e94560; }
+    .modal .btn-primary {
+      width: 100%;
+      background: #e94560;
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .modal .btn-primary:hover { background: #c73652; }
+    .modal .toggle-link {
+      text-align: center;
+      margin-top: 14px;
+      font-size: 0.9rem;
+      color: #666;
+    }
+    .modal .toggle-link a { color: #e94560; cursor: pointer; text-decoration: underline; }
+    .modal .close-btn {
+      position: absolute;
+      top: 12px; right: 16px;
+      background: none;
+      border: none;
+      font-size: 1.4rem;
+      cursor: pointer;
+      color: #999;
+    }
+    .msg { font-size: 0.85rem; text-align: center; margin-bottom: 10px; padding: 8px; border-radius: 6px; }
+    .msg.error { background: #ffe0e0; color: #c00; }
+    .msg.success { background: #e0ffe0; color: #080; }
+
+    /* PRODUCTS */
+    .container { max-width: 1100px; margin: 0 auto; padding: 30px 20px; }
+    .section-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 20px; color: #1a1a2e; }
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 20px;
+    }
+    .product-card {
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .product-card:hover { transform: translateY(-4px); box-shadow: 0 8px 25px rgba(0,0,0,0.12); }
+    .product-card img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      background: #eee;
+    }
+    .product-info { padding: 14px; }
+    .product-info h3 { font-size: 1rem; margin-bottom: 6px; }
+    .product-info .price { color: #e94560; font-weight: 700; font-size: 1.1rem; margin-bottom: 12px; }
+    .product-info button {
+      width: 100%;
+      background: #1a1a2e;
+      color: white;
+      border: none;
+      padding: 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: background 0.2s;
+    }
+    .product-info button:hover { background: #e94560; }
+
+    /* CART SIDEBAR */
+    .cart-sidebar {
+      position: fixed;
+      right: -420px;
+      top: 0;
+      width: 400px;
+      height: 100vh;
+      background: white;
+      box-shadow: -5px 0 30px rgba(0,0,0,0.15);
+      z-index: 300;
+      transition: right 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .cart-sidebar.open { right: 0; }
+    .cart-header {
+      background: #1a1a2e;
+      color: white;
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+    .cart-header button {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+    .cart-items { flex: 1; overflow-y: auto; padding: 15px; }
+    .cart-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid #eee;
+    }
+    .cart-item img { width: 55px; height: 55px; object-fit: cover; border-radius: 8px; background: #eee; }
+    .cart-item-info { flex: 1; }
+    .cart-item-info h4 { font-size: 0.9rem; margin-bottom: 4px; }
+    .cart-item-info .item-price { color: #e94560; font-weight: 600; }
+    .qty-control { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+    .qty-control button {
+      width: 26px; height: 26px;
+      border: 1px solid #ddd;
+      background: white;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .qty-control button:hover { background: #f0f0f0; }
+    .qty-control span { font-size: 0.9rem; min-width: 20px; text-align: center; }
+    .cart-item .delete-btn {
+      background: none;
+      border: none;
+      color: #999;
+      cursor: pointer;
+      font-size: 1.2rem;
+      padding: 4px;
+    }
+    .cart-item .delete-btn:hover { color: #e94560; }
+    .cart-footer { padding: 20px; border-top: 1px solid #eee; }
+    .cart-total { display: flex; justify-content: space-between; font-size: 1.1rem; font-weight: 700; margin-bottom: 15px; }
+    .cart-footer button {
+      width: 100%;
+      background: #e94560;
+      color: white;
+      border: none;
+      padding: 13px;
+      border-radius: 8px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .cart-footer button:hover { background: #c73652; }
+    .cart-empty { text-align: center; color: #999; margin-top: 50px; font-size: 1rem; }
+
+    /* OVERLAY for cart */
+    .cart-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 250;
+    }
+    .cart-overlay.active { display: block; }
+
+    /* TOAST */
+    #toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1a1a2e;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      z-index: 999;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+    #toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="logo">🛒 ShopUz</div>
+  <div class="nav-right">
+    <span id="user-name"></span>
+    <button id="cart-btn" onclick="toggleCart()">
+      🛒 Savat <span id="cart-count">0</span>
+    </button>
+    <button id="login-nav-btn" class="outline" onclick="openModal('login')">Kirish</button>
+    <button id="register-nav-btn" onclick="openModal('register')">Ro'yxatdan o'tish</button>
+    <button id="logout-btn" style="display:none" onclick="logout()">Chiqish</button>
+  </div>
+</nav>
+
+<!-- PRODUCTS -->
+<div class="container">
+  <div class="section-title">Mahsulotlar</div>
+  <div class="products-grid" id="products-grid"></div>
+</div>
+
+<!-- CART OVERLAY -->
+<div class="cart-overlay" id="cart-overlay" onclick="toggleCart()"></div>
+
+<!-- CART SIDEBAR -->
+<div class="cart-sidebar" id="cart-sidebar">
+  <div class="cart-header">
+    <span>🛒 Mening Savatim</span>
+    <button onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cart-items-list">
+    <div class="cart-empty">Savat bo'sh</div>
+  </div>
+  <div class="cart-footer">
+    <div class="cart-total">
+      <span>Jami:</span>
+      <span id="cart-total-price">$0.00</span>
+    </div>
+    <button onclick="checkout()">Buyurtma berish</button>
+  </div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="modal-overlay" id="login-modal">
+  <div class="modal">
+    <button class="close-btn" onclick="closeModals()">✕</button>
+    <h2>Kirish</h2>
+    <div id="login-msg"></div>
+    <input type="email" id="login-email" placeholder="Email" />
+    <input type="password" id="login-password" placeholder="Parol" />
+    <button class="btn-primary" onclick="login()">Kirish</button>
+    <div class="toggle-link">
+      Hisobingiz yo'qmi? <a onclick="switchModal('register')">Ro'yxatdan o'ting</a>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTER MODAL -->
+<div class="modal-overlay" id="register-modal">
+  <div class="modal">
+    <button class="close-btn" onclick="closeModals()">✕</button>
+    <h2>Ro'yxatdan o'tish</h2>
+    <div id="register-msg"></div>
+    <input type="text" id="reg-name" placeholder="Ismingiz" />
+    <input type="email" id="reg-email" placeholder="Email" />
+    <input type="password" id="reg-password" placeholder="Parol (min 6 ta belgi)" />
+    <button class="btn-primary" onclick="register()">Ro'yxatdan o'tish</button>
+    <div class="toggle-link">
+      Hisobingiz bormi? <a onclick="switchModal('login')">Kiring</a>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+  const API = '';  // same origin
+
+  const PRODUCTS = [
+    { id: 1, name: 'iPhone 15 Pro', price: 1199, image: 'https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=400&q=80' },
+    { id: 2, name: 'MacBook Air M2', price: 1099, image: 'https://images.unsplash.com/photo-1611186871348-b1ce696e52c9?w=400&q=80' },
+    { id: 3, name: 'AirPods Pro', price: 249, image: 'https://images.unsplash.com/photo-1600294037681-c80b4cb5b434?w=400&q=80' },
+    { id: 4, name: 'Apple Watch Ultra', price: 799, image: 'https://images.unsplash.com/photo-1434493789847-2f02dc6ca35d?w=400&q=80' },
+    { id: 5, name: 'iPad Pro 12.9"', price: 1099, image: 'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?w=400&q=80' },
+    { id: 6, name: 'Samsung Galaxy S24', price: 899, image: 'https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?w=400&q=80' },
+    { id: 7, name: 'Sony WH-1000XM5', price: 349, image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&q=80' },
+    { id: 8, name: 'Dell XPS 15', price: 1599, image: 'https://images.unsplash.com/photo-1593642632559-0c6d3fc62b89?w=400&q=80' },
+  ];
+
+  let token = localStorage.getItem('token') || null;
+  let cartItems = [];
+
+  // ── INIT ──────────────────────────────────────────────
+  (async function init() {
+    renderProducts();
+    if (token) {
+      await fetchProfile();
+      await fetchCart();
+    }
+  })();
+
+  // ── PRODUCTS ──────────────────────────────────────────
+  function renderProducts() {
+    const grid = document.getElementById('products-grid');
+    grid.innerHTML = PRODUCTS.map(p => `
+      <div class="product-card">
+        <img src="${p.image}" alt="${p.name}" onerror="this.style.background='#ddd'" />
+        <div class="product-info">
+          <h3>${p.name}</h3>
+          <div class="price">$${p.price}</div>
+          <button onclick="addToCart(${p.id})">+ Savatga qo'shish</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  // ── AUTH ──────────────────────────────────────────────
+  async function fetchProfile() {
+    try {
+      const res = await fetch('/api/auth/me', { headers: { Authorization: 'Bearer ' + token } });
+      if (!res.ok) { logout(); return; }
+      const data = await res.json();
+      setLoggedIn(data.user.name);
+    } catch { logout(); }
+  }
+
+  function setLoggedIn(name) {
+    document.getElementById('user-name').textContent = '👤 ' + name;
+    document.getElementById('login-nav-btn').style.display = 'none';
+    document.getElementById('register-nav-btn').style.display = 'none';
+    document.getElementById('logout-btn').style.display = 'inline-block';
+  }
+
+  function setLoggedOut() {
+    document.getElementById('user-name').textContent = '';
+    document.getElementById('login-nav-btn').style.display = 'inline-block';
+    document.getElementById('register-nav-btn').style.display = 'inline-block';
+    document.getElementById('logout-btn').style.display = 'none';
+  }
+
+  async function login() {
+    const email = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
+    const msgEl = document.getElementById('login-msg');
+    msgEl.innerHTML = '';
+    if (!email || !password) { showMsg(msgEl, 'Barcha maydonlarni to\'ldiring', 'error'); return; }
+
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+      if (!res.ok) { showMsg(msgEl, data.message, 'error'); return; }
+
+      token = data.token;
+      localStorage.setItem('token', token);
+      setLoggedIn(data.user.name);
+      closeModals();
+      await fetchCart();
+      showToast('Xush kelibsiz, ' + data.user.name + '! 👋');
+    } catch { showMsg(msgEl, 'Xatolik yuz berdi', 'error'); }
+  }
+
+  async function register() {
+    const name = document.getElementById('reg-name').value.trim();
+    const email = document.getElementById('reg-email').value.trim();
+    const password = document.getElementById('reg-password').value;
+    const msgEl = document.getElementById('register-msg');
+    msgEl.innerHTML = '';
+    if (!name || !email || !password) { showMsg(msgEl, 'Barcha maydonlarni to\'ldiring', 'error'); return; }
+
+    try {
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password })
+      });
+      const data = await res.json();
+      if (!res.ok) { showMsg(msgEl, data.message, 'error'); return; }
+
+      token = data.token;
+      localStorage.setItem('token', token);
+      setLoggedIn(data.user.name);
+      closeModals();
+      await fetchCart();
+      showToast('Ro\'yxatdan o\'tdingiz! 🎉');
+    } catch { showMsg(msgEl, 'Xatolik yuz berdi', 'error'); }
+  }
+
+  function logout() {
+    token = null;
+    localStorage.removeItem('token');
+    cartItems = [];
+    renderCart();
+    setLoggedOut();
+    showToast('Chiqib ketdingiz');
+  }
+
+  // ── CART ──────────────────────────────────────────────
+  async function fetchCart() {
+    if (!token) return;
+    try {
+      const res = await fetch('/api/cart', { headers: { Authorization: 'Bearer ' + token } });
+      if (!res.ok) return;
+      cartItems = await res.json();
+      renderCart();
+    } catch {}
+  }
+
+  async function addToCart(productId) {
+    if (!token) {
+      openModal('login');
+      showToast('Avval tizimga kiring!');
+      return;
+    }
+    const product = PRODUCTS.find(p => p.id === productId);
+    try {
+      const res = await fetch('/api/cart', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        body: JSON.stringify({ productName: product.name, price: product.price, quantity: 1, imageUrl: product.image })
+      });
+      if (!res.ok) return;
+      const item = await res.json();
+      cartItems.push(item);
+      renderCart();
+      showToast(product.name + ' savatga qo\'shildi ✓');
+    } catch {}
+  }
+
+  async function updateQty(itemId, newQty) {
+    if (newQty < 1) { await removeFromCart(itemId); return; }
+    try {
+      const res = await fetch('/api/cart/' + itemId, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        body: JSON.stringify({ quantity: newQty })
+      });
+      if (!res.ok) return;
+      const updated = await res.json();
+      const idx = cartItems.findIndex(i => (i._id || i.id) === itemId);
+      if (idx !== -1) { cartItems[idx] = updated; renderCart(); }
+    } catch {}
+  }
+
+  async function removeFromCart(itemId) {
+    try {
+      const res = await fetch('/api/cart/' + itemId, {
+        method: 'DELETE',
+        headers: { Authorization: 'Bearer ' + token }
+      });
+      if (!res.ok) return;
+      cartItems = cartItems.filter(i => (i._id || i.id) !== itemId);
+      renderCart();
+    } catch {}
+  }
+
+  function renderCart() {
+    const list = document.getElementById('cart-items-list');
+    const total = cartItems.reduce((sum, i) => sum + i.price * i.quantity, 0);
+    document.getElementById('cart-total-price').textContent = '$' + total.toFixed(2);
+    const count = cartItems.reduce((sum, i) => sum + i.quantity, 0);
+    document.getElementById('cart-count').textContent = count;
+
+    if (cartItems.length === 0) {
+      list.innerHTML = '<div class="cart-empty">Savat bo\'sh 🛒</div>';
+      return;
+    }
+
+    list.innerHTML = cartItems.map(item => {
+      const id = item._id || item.id;
+      return `
+        <div class="cart-item">
+          <img src="${item.imageUrl || ''}" alt="${item.productName}" onerror="this.style.background='#ddd'" />
+          <div class="cart-item-info">
+            <h4>${item.productName}</h4>
+            <div class="item-price">$${item.price}</div>
+            <div class="qty-control">
+              <button onclick="updateQty('${id}', ${item.quantity - 1})">−</button>
+              <span>${item.quantity}</span>
+              <button onclick="updateQty('${id}', ${item.quantity + 1})">+</button>
+            </div>
+          </div>
+          <button class="delete-btn" onclick="removeFromCart('${id}')">🗑</button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function toggleCart() {
+    document.getElementById('cart-sidebar').classList.toggle('open');
+    document.getElementById('cart-overlay').classList.toggle('active');
+  }
+
+  function checkout() {
+    if (cartItems.length === 0) { showToast('Savat bo\'sh!'); return; }
+    showToast('Buyurtma berildi! ✅ Tez kunda siz bilan bog\'lanamiz.');
+    toggleCart();
+  }
+
+  // ── MODALS ────────────────────────────────────────────
+  function openModal(type) {
+    closeModals();
+    document.getElementById(type + '-modal').classList.add('active');
+  }
+  function closeModals() {
+    document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+  }
+  function switchModal(type) { openModal(type); }
+
+  // Close modal on overlay click
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', e => { if (e.target === overlay) closeModals(); });
+  });
+
+  // ── HELPERS ───────────────────────────────────────────
+  function showMsg(el, text, type) {
+    el.innerHTML = `<div class="msg ${type}">${text}</div>`;
+  }
+
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+  }
+</script>
+
+</body>
+</html>
